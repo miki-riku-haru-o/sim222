@@ -1,0 +1,1239 @@
+﻿<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SPACEBAR TYCOON: OVERDRIVE</title>
+  <style>
+    :root {
+      --bg-a: #0a111d;
+      --bg-b: #18253d;
+      --panel: #0f1a2ae0;
+      --line: #355382;
+      --text: #e9f2ff;
+      --sub: #9db2d3;
+      --accent: #ff875c;
+      --good: #66dca5;
+      --warn: #ffd36c;
+      --bad: #ff7a87;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Segoe UI", "Yu Gothic UI", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 10% 12%, #2a3b60 0, #2a3b6000 30%),
+        radial-gradient(circle at 88% 82%, #314f73 0, #314f7300 34%),
+        linear-gradient(145deg, var(--bg-a), var(--bg-b));
+      display: grid;
+      place-items: center;
+      padding: 16px;
+    }
+
+    .app {
+      width: min(1260px, 100%);
+      border: 3px solid var(--line);
+      border-radius: 16px;
+      background: var(--panel);
+      box-shadow: 0 18px 36px #00000066;
+      padding: 14px;
+    }
+
+    h1 {
+      margin: 0 0 10px;
+      font-size: clamp(24px, 4.4vw, 44px);
+      letter-spacing: 0.05em;
+    }
+
+    .top {
+      display: grid;
+      grid-template-columns: repeat(8, minmax(120px, 1fr));
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .chip {
+      border: 2px solid var(--line);
+      border-radius: 10px;
+      background: #0f1828;
+      padding: 7px;
+      font-weight: 800;
+      font-size: 13px;
+      color: #cfdeff;
+    }
+
+    .chip b {
+      color: #fff;
+      font-size: 17px;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 10px;
+    }
+
+    .panel {
+      border: 2px solid var(--line);
+      border-radius: 12px;
+      background: #0f1728bf;
+      padding: 10px;
+      min-height: 560px;
+    }
+
+    .left {
+      display: grid;
+      align-content: start;
+      gap: 10px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    #spaceBtn {
+      width: 100%;
+      aspect-ratio: 4 / 1.4;
+      border: 3px solid #4f658a;
+      border-radius: 20px;
+      background:
+        linear-gradient(#eff5ff, #d8e8ff 56%, #abc4ef),
+        repeating-linear-gradient(90deg, #ffffff26 0, #ffffff26 9px, #00000010 9px, #00000010 18px);
+      color: #10213a;
+      font-size: clamp(26px, 4.8vw, 64px);
+      font-weight: 900;
+      letter-spacing: 0.13em;
+      box-shadow: 0 12px 0 #3a4d6a;
+      cursor: pointer;
+      transition: transform 0.05s ease;
+      user-select: none;
+      touch-action: manipulation;
+      position: relative;
+      z-index: 2;
+    }
+
+    #spaceBtn:active,
+    #spaceBtn.press {
+      transform: translateY(5px);
+      box-shadow: 0 7px 0 #3a4d6a;
+    }
+
+    .status {
+      border: 2px dashed #4b678f;
+      border-radius: 10px;
+      padding: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--sub);
+      line-height: 1.5;
+      min-height: 90px;
+    }
+
+    #message {
+      min-height: 1.5em;
+      margin: 0;
+      font-weight: 800;
+      color: #d9e6ff;
+    }
+
+    .skill {
+      border: 2px solid #4a6792;
+      border-radius: 10px;
+      background: #162741ad;
+      padding: 8px;
+      display: grid;
+      gap: 6px;
+    }
+
+    .line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .line strong {
+      font-size: 14px;
+      color: #f2f8ff;
+    }
+
+    .bar {
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      border: 1px solid #4c648e;
+      background: #0f1a30;
+      overflow: hidden;
+    }
+
+    .bar i {
+      display: block;
+      width: 0;
+      height: 100%;
+      background: linear-gradient(90deg, #67d1ff, #71f5b3);
+    }
+
+    .right {
+      display: grid;
+      gap: 8px;
+      align-content: start;
+    }
+
+    .head {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .head h2 {
+      margin: 0;
+      font-size: 18px;
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    button.tool,
+    button.buy,
+    button.prestige {
+      border: 2px solid #5774a0;
+      border-radius: 9px;
+      background: linear-gradient(#2e476a, #213752);
+      color: #ddecff;
+      padding: 6px 10px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    button.buy {
+      min-width: 130px;
+      font-size: 12px;
+      padding: 5px 8px;
+    }
+
+    button.buy:disabled,
+    button.prestige:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    button.tool:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    button.tool.active {
+      border-color: #8fc0ff;
+      box-shadow: inset 0 0 0 1px #9bc6ff;
+    }
+
+    .list {
+      display: grid;
+      gap: 8px;
+      max-height: 420px;
+      overflow: auto;
+      padding-right: 2px;
+    }
+
+    .card {
+      border: 2px solid #375581;
+      border-radius: 10px;
+      background: #13243dcf;
+      padding: 8px;
+    }
+
+    .taskWrap,
+    .achWrap,
+    .prestigeWrap {
+      border: 2px solid #3f5f8c;
+      border-radius: 10px;
+      background: #13243f9c;
+      padding: 8px;
+    }
+
+    .taskWrap h3,
+    .achWrap h3,
+    .prestigeWrap h3 {
+      margin: 0 0 6px;
+      font-size: 15px;
+    }
+
+    .tasks,
+    .achievements {
+      display: grid;
+      gap: 5px;
+      max-height: 140px;
+      overflow: auto;
+      padding-right: 2px;
+    }
+
+    .task,
+    .ach {
+      font-size: 12px;
+      font-weight: 700;
+      color: #b7caea;
+    }
+
+    .task.done,
+    .ach.done {
+      color: var(--good);
+      text-decoration: line-through;
+    }
+
+    .float {
+      position: absolute;
+      font-weight: 900;
+      pointer-events: none;
+      animation: rise 0.72s ease-out forwards;
+      z-index: 3;
+      text-shadow: 0 1px 0 #000;
+    }
+
+    .float.good { color: #82f6bc; }
+    .float.crit { color: #ffd76f; font-size: 20px; }
+
+    @keyframes rise {
+      from { transform: translate(-50%, 0); opacity: 1; }
+      to { transform: translate(-50%, -42px); opacity: 0; }
+    }
+
+    @media (max-width: 1100px) {
+      .top { grid-template-columns: repeat(4, minmax(120px, 1fr)); }
+      .layout { grid-template-columns: 1fr; }
+      .panel { min-height: auto; }
+      .list { max-height: none; }
+    }
+
+    @media (max-width: 700px) {
+      .top { grid-template-columns: repeat(2, minmax(120px, 1fr)); }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <h1>SPACEBAR TYCOON: OVERDRIVE</h1>
+
+    <section class="top">
+      <div class="chip">ポイント<br /><b id="points">0</b></div>
+      <div class="chip">総獲得<br /><b id="total">0</b></div>
+      <div class="chip">手動 / 打<br /><b id="perTap">1</b></div>
+      <div class="chip">自動 / 秒<br /><b id="auto">0</b></div>
+      <div class="chip">手動CPS<br /><b id="cps">0.0</b></div>
+      <div class="chip">コンボ<br /><b id="combo">x1.00</b></div>
+      <div class="chip">オーバークロック<br /><b id="core">0</b></div>
+      <div class="chip">経過<br /><b id="time">0:00</b></div>
+      <div class="chip">モード<br /><b id="modeChip">NORMAL</b></div>
+    </section>
+
+    <section class="layout">
+      <section class="panel left" id="leftPanel">
+        <button id="spaceBtn" aria-label="Spacebar">SPACEBAR</button>
+
+        <div class="status">
+          <p id="message">Space連打で稼いで、強化と転生で伸ばせ。</p>
+          <div>操作: <b>Space</b> / クリック | <b>F</b> スキル発動</div>
+          <div>本気仕様: クリティカル、コンボ、実績、転生、オフライン進行</div>
+        </div>
+
+        <div class="skill">
+          <div class="line"><strong>スキル: フレンジ</strong><span id="skillState">準備完了</span></div>
+          <div class="line"><span>8秒間、手動x3.2 / 自動x1.8</span><span>キー: F</span></div>
+          <div class="bar"><i id="skillBar"></i></div>
+        </div>
+
+        <div class="taskWrap">
+          <h3>ミッション</h3>
+          <div id="tasks" class="tasks"></div>
+        </div>
+      </section>
+
+      <section class="panel right">
+        <div class="head">
+          <h2>アップグレード</h2>
+          <div class="toolbar">
+            <button class="tool active" id="buy1Btn">x1</button>
+            <button class="tool" id="buy10Btn">x10</button>
+            <button class="tool" id="buyMaxBtn">MAX</button>
+            <button class="tool" id="limitBtn">限界モード</button>
+            <button class="tool" id="saveBtn">セーブ</button>
+            <button class="tool" id="loadBtn">ロード</button>
+            <button class="tool" id="resetBtn">リセット</button>
+          </div>
+        </div>
+
+        <div id="upgradeList" class="list"></div>
+
+        <div class="prestigeWrap">
+          <h3>転生システム</h3>
+          <div class="line"><span>今転生すると獲得</span><strong id="coreGain">+0 Core</strong></div>
+          <div class="line"><span>効果: Core1ごとに全収入+7%</span><span id="coreBonus">x1.00</span></div>
+          <button class="prestige" id="prestigeBtn" disabled>転生する</button>
+        </div>
+
+        <div class="prestigeWrap">
+          <h3>限界モード</h3>
+          <div class="line"><span>残り時間</span><strong id="limitTime">--</strong></div>
+          <div class="line"><span>チャレンジ得点</span><span id="limitScore">0</span></div>
+          <div class="line"><span>ベスト</span><span id="limitBest">0</span></div>
+          <div class="line"><span>現在の必要CPS</span><span id="limitNeed">--</span></div>
+        </div>
+
+        <div class="achWrap">
+          <h3>実績</h3>
+          <div id="achievements" class="achievements"></div>
+        </div>
+
+        <div class="achWrap">
+          <h3>研究</h3>
+          <div id="researchList" class="achievements"></div>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <script>
+    const ui = {
+      points: document.getElementById("points"),
+      total: document.getElementById("total"),
+      perTap: document.getElementById("perTap"),
+      auto: document.getElementById("auto"),
+      cps: document.getElementById("cps"),
+      combo: document.getElementById("combo"),
+      core: document.getElementById("core"),
+      time: document.getElementById("time"),
+      modeChip: document.getElementById("modeChip"),
+      message: document.getElementById("message"),
+      skillState: document.getElementById("skillState"),
+      skillBar: document.getElementById("skillBar"),
+      coreGain: document.getElementById("coreGain"),
+      coreBonus: document.getElementById("coreBonus"),
+      prestigeBtn: document.getElementById("prestigeBtn"),
+      tasks: document.getElementById("tasks"),
+      achievements: document.getElementById("achievements"),
+      researchList: document.getElementById("researchList"),
+      buy1Btn: document.getElementById("buy1Btn"),
+      buy10Btn: document.getElementById("buy10Btn"),
+      buyMaxBtn: document.getElementById("buyMaxBtn"),
+      limitBtn: document.getElementById("limitBtn"),
+      limitTime: document.getElementById("limitTime"),
+      limitScore: document.getElementById("limitScore"),
+      limitBest: document.getElementById("limitBest"),
+      limitNeed: document.getElementById("limitNeed"),
+      spaceBtn: document.getElementById("spaceBtn"),
+      upgradeList: document.getElementById("upgradeList"),
+      saveBtn: document.getElementById("saveBtn"),
+      loadBtn: document.getElementById("loadBtn"),
+      resetBtn: document.getElementById("resetBtn"),
+      leftPanel: document.getElementById("leftPanel")
+    };
+
+    const SAVE_KEY = "spacebar_tycoon_overdrive_v2";
+
+    const upgrades = [
+      { id: "friend", name: "友だちの手伝い", desc: "自動 +0.25 / 秒", baseCost: 30, growth: 1.18, type: "auto", value: 0.25 },
+      { id: "cat", name: "キーボード猫", desc: "自動 +1.4 / 秒", baseCost: 150, growth: 1.2, type: "auto", value: 1.4 },
+      { id: "spring", name: "反発キー", desc: "手動 +1.2 / 打", baseCost: 120, growth: 1.22, type: "tap", value: 1.2 },
+      { id: "wrist", name: "手首トレーニング", desc: "手動 +2.2 / 打", baseCost: 260, growth: 1.22, type: "tap", value: 2.2 },
+      { id: "worker", name: "深夜バイト", desc: "自動 +7 / 秒", baseCost: 700, growth: 1.23, type: "auto", value: 7 },
+      { id: "oil", name: "潤滑オイル", desc: "手動 +4 / 打", baseCost: 1300, growth: 1.24, type: "tap", value: 4 },
+      { id: "glove", name: "高速グローブ", desc: "手動 +8 / 打", baseCost: 2600, growth: 1.25, type: "tap", value: 8 },
+      { id: "drill", name: "反復ドリル", desc: "手動 +15 / 打", baseCost: 4200, growth: 1.25, type: "tap", value: 15 },
+      { id: "bot", name: "自作連打Bot", desc: "自動 +30 / 秒", baseCost: 5200, growth: 1.25, type: "auto", value: 30 },
+      { id: "switch", name: "高耐久スイッチ", desc: "手動 x1.16", baseCost: 9000, growth: 1.29, type: "tapMul", value: 1.16 },
+      { id: "stance", name: "極限フォーム", desc: "手動 x1.22", baseCost: 15000, growth: 1.3, type: "tapMul", value: 1.22 },
+      { id: "line", name: "連打工場ライン", desc: "自動 +130 / 秒", baseCost: 21000, growth: 1.3, type: "auto", value: 130 },
+      { id: "coach", name: "プロ連打コーチ", desc: "手動 +35 / 打", baseCost: 33000, growth: 1.31, type: "tap", value: 35 },
+      { id: "metronome", name: "精密メトロノーム", desc: "手動 x1.18", baseCost: 47000, growth: 1.31, type: "tapMul", value: 1.18 },
+      { id: "mine", name: "電力採掘場", desc: "自動 +310 / 秒", baseCost: 61000, growth: 1.32, type: "auto", value: 310 },
+      { id: "servo", name: "サーボ最適化", desc: "自動 x1.12", baseCost: 78000, growth: 1.33, type: "autoMul", value: 1.12 },
+      { id: "cloud", name: "クラウド連打", desc: "自動 +560 / 秒", baseCost: 92000, growth: 1.32, type: "auto", value: 560 },
+      { id: "lab", name: "連打研究所", desc: "手動 x1.26", baseCost: 130000, growth: 1.34, type: "tapMul", value: 1.26 },
+      { id: "focus", name: "超集中モード", desc: "手動 x1.34", baseCost: 210000, growth: 1.35, type: "tapMul", value: 1.34 },
+      { id: "muscle", name: "神経強化", desc: "手動 +160 / 打", baseCost: 360000, growth: 1.35, type: "tap", value: 160 },
+      { id: "reactor", name: "加速リアクター", desc: "自動 +1200 / 秒", baseCost: 430000, growth: 1.35, type: "auto", value: 1200 },
+      { id: "scheduler", name: "並列スケジューラ", desc: "自動 x1.18", baseCost: 470000, growth: 1.36, type: "autoMul", value: 1.18 },
+      { id: "quantum", name: "量子キー", desc: "自動 +2400 / 秒", baseCost: 520000, growth: 1.35, type: "auto", value: 2400 },
+      { id: "omegaTap", name: "オメガタップ", desc: "手動 x1.48", baseCost: 920000, growth: 1.37, type: "tapMul", value: 1.48 },
+      { id: "burst", name: "超連打バースト", desc: "手動 +1200 / 打", baseCost: 1700000, growth: 1.38, type: "tap", value: 1200 },
+      { id: "factory", name: "銀河ライン工場", desc: "自動 +7800 / 秒", baseCost: 1900000, growth: 1.37, type: "auto", value: 7800 },
+      { id: "singularity", name: "特異点エンジン", desc: "自動 +10500 / 秒", baseCost: 2300000, growth: 1.37, type: "auto", value: 10500 },
+      { id: "hyperThread", name: "ハイパースレッド", desc: "自動 x1.24", baseCost: 2900000, growth: 1.38, type: "autoMul", value: 1.24 },
+      { id: "zenith", name: "ゼニス指令", desc: "手動 x1.62", baseCost: 3500000, growth: 1.39, type: "tapMul", value: 1.62 },
+      { id: "nova", name: "ノヴァ発振器", desc: "自動 +42000 / 秒", baseCost: 5600000, growth: 1.4, type: "auto", value: 42000 },
+      { id: "titanGrip", name: "タイタン握力", desc: "手動 +6800 / 打", baseCost: 8200000, growth: 1.4, type: "tap", value: 6800 },
+      { id: "omegaLoop", name: "オメガ循環炉", desc: "自動 +160000 / 秒", baseCost: 14000000, growth: 1.41, type: "auto", value: 160000 },
+      { id: "aiMesh", name: "AIメッシュ制御", desc: "自動 x1.33", baseCost: 18000000, growth: 1.42, type: "autoMul", value: 1.33 },
+      { id: "mythTap", name: "神話級タップ", desc: "手動 x1.88", baseCost: 22000000, growth: 1.42, type: "tapMul", value: 1.88 },
+      { id: "voidCore", name: "ヴォイドコア", desc: "自動 +620000 / 秒", baseCost: 36000000, growth: 1.43, type: "auto", value: 620000 },
+      { id: "omegaMatrix", name: "オメガ行列炉", desc: "自動 x1.5", baseCost: 46000000, growth: 1.44, type: "autoMul", value: 1.5 },
+      { id: "eternalPalm", name: "永劫の掌", desc: "手動 +45000 / 打", baseCost: 54000000, growth: 1.43, type: "tap", value: 45000 }
+    ];
+
+    const tasks = [
+      { id: "t1", text: "総獲得 1,000", check: s => s.totalEarned >= 1000 },
+      { id: "t2", text: "手動CPS 8.0", check: s => calcCps(s) >= 8 },
+      { id: "t3", text: "自動 200 /秒", check: s => calcAuto(s) >= 200 },
+      { id: "t4", text: "コンボ x2.5 到達", check: s => comboMultiplier(s.combo) >= 2.5 },
+      { id: "t5", text: "Core 10 到達", check: s => s.core >= 10 },
+      { id: "t6", text: "総獲得 10,000,000", check: s => s.totalEarned >= 10000000 }
+    ];
+
+    const achievements = [
+      { id: "a1", text: "初クリック", check: s => s.manualHits >= 1 },
+      { id: "a2", text: "50連打", check: s => s.manualHits >= 50 },
+      { id: "a3", text: "クリティカル 20回", check: s => s.critHits >= 20 },
+      { id: "a4", text: "転生 1回", check: s => s.prestigeCount >= 1 },
+      { id: "a5", text: "転生 10回", check: s => s.prestigeCount >= 10 },
+      { id: "a6", text: "自動 50,000 /秒", check: s => calcAuto(s) >= 50000 },
+      { id: "a7", text: "手動 10,000 /打", check: s => calcTapValue(s) >= 10000 },
+      { id: "a8", text: "総獲得 1,000,000,000", check: s => s.totalEarned >= 1000000000 }
+    ];
+
+    const researches = [
+      { id: "ergo", name: "人間工学研究", desc: "手動 x1.35", cost: 250000, type: "tapMul", value: 1.35 },
+      { id: "pipeline", name: "生産パイプライン", desc: "自動 x1.4", cost: 500000, type: "autoMul", value: 1.4 },
+      { id: "precision", name: "精密照準", desc: "クリ率 +6%", cost: 780000, type: "crit", value: 0.06 },
+      { id: "frenzy", name: "フレンジ理論", desc: "スキルCD -25%", cost: 1300000, type: "skillCd", value: 0.75 },
+      { id: "reactive", name: "反応炉設計", desc: "自動 x1.8", cost: 2400000, type: "autoMul", value: 1.8 }
+    ];
+
+    const state = {
+      points: 0,
+      totalEarned: 0,
+      manualHits: 0,
+      critHits: 0,
+      elapsedSec: 0,
+      levels: Object.fromEntries(upgrades.map(u => [u.id, 0])),
+      tapsRecent: [],
+      combo: 0,
+      comboTimer: 0,
+      core: 0,
+      prestigeCount: 0,
+      skill: {
+        active: false,
+        activeTimer: 0,
+        cooldown: 0
+      },
+      buyMode: "x1",
+      research: Object.fromEntries(researches.map(r => [r.id, false])),
+      event: {
+        nextAt: 35,
+        autoMul: 1,
+        activeTimer: 0
+      },
+      unlockedAchievements: [],
+      limit: {
+        active: false,
+        timeLeft: 0,
+        score: 0,
+        best: 0
+      }
+    };
+    const holdBuy = {
+      id: null,
+      delayTimer: null,
+      repeatTimer: null
+    };
+
+    function fmt(n) {
+      if (n < 1000) return Math.floor(n).toLocaleString("ja-JP");
+      const u = ["", "K", "M", "B", "T", "Qa", "Qi"];
+      let v = n;
+      let i = 0;
+      while (v >= 1000 && i < u.length - 1) {
+        v /= 1000;
+        i += 1;
+      }
+      const d = v >= 100 ? 0 : v >= 10 ? 1 : 2;
+      return `${v.toFixed(d)}${u[i]}`;
+    }
+
+    function setMsg(msg, tone = "") {
+      ui.message.textContent = msg;
+      ui.message.style.color = tone === "good" ? "var(--good)" : tone === "warn" ? "var(--warn)" : tone === "bad" ? "var(--bad)" : "#d9e6ff";
+    }
+
+    function upgradeCost(u) {
+      const lv = state.levels[u.id] || 0;
+      return Math.floor(u.baseCost * Math.pow(u.growth, lv));
+    }
+
+    function coreMultiplier(s = state) {
+      return 1 + s.core * 0.07;
+    }
+
+    function comboMultiplier(combo) {
+      return 1 + Math.min(4, combo * 0.03);
+    }
+
+    function researchTapMul(s = state) {
+      let mul = 1;
+      for (const r of researches) {
+        if (!s.research[r.id]) continue;
+        if (r.type === "tapMul") mul *= r.value;
+      }
+      return mul;
+    }
+
+    function researchAutoMul(s = state) {
+      let mul = 1;
+      for (const r of researches) {
+        if (!s.research[r.id]) continue;
+        if (r.type === "autoMul") mul *= r.value;
+      }
+      return mul;
+    }
+
+    function researchCritBonus(s = state) {
+      let bonus = 0;
+      for (const r of researches) {
+        if (!s.research[r.id]) continue;
+        if (r.type === "crit") bonus += r.value;
+      }
+      return bonus;
+    }
+
+    function skillCooldownSec(s = state) {
+      let cd = 35;
+      for (const r of researches) {
+        if (!s.research[r.id]) continue;
+        if (r.type === "skillCd") cd *= r.value;
+      }
+      return cd;
+    }
+
+    function calcTapValue(s = state) {
+      let base = 1;
+      let mul = 1;
+      for (const u of upgrades) {
+        const lv = s.levels[u.id] || 0;
+        if (!lv) continue;
+        if (u.type === "tap") base += u.value * lv;
+        if (u.type === "tapMul") mul *= Math.pow(u.value, lv);
+      }
+      mul *= coreMultiplier(s);
+      mul *= researchTapMul(s);
+      if (s.skill.active) mul *= 3.2;
+      mul *= comboMultiplier(s.combo);
+      return base * mul;
+    }
+
+    function calcAuto(s = state) {
+      let auto = 0;
+      let mul = 1;
+      for (const u of upgrades) {
+        const lv = s.levels[u.id] || 0;
+        if (!lv) continue;
+        if (u.type === "auto") auto += u.value * lv;
+        if (u.type === "autoMul") mul *= Math.pow(u.value, lv);
+      }
+      auto *= mul;
+      auto *= coreMultiplier(s);
+      auto *= researchAutoMul(s);
+      auto *= s.event.autoMul;
+      if (s.skill.active) auto *= 1.8;
+      return auto;
+    }
+
+    function calcCps(s = state) {
+      const now = performance.now();
+      s.tapsRecent = s.tapsRecent.filter(t => now - t <= 1000);
+      return s.tapsRecent.length;
+    }
+
+    function addFloat(text, cls = "good") {
+      const el = document.createElement("span");
+      el.className = `float ${cls}`;
+      el.textContent = text;
+      const rect = ui.spaceBtn.getBoundingClientRect();
+      const hostRect = ui.leftPanel.getBoundingClientRect();
+      const x = rect.left - hostRect.left + rect.width * (0.25 + Math.random() * 0.5);
+      const y = rect.top - hostRect.top + rect.height * (0.35 + Math.random() * 0.35);
+      el.style.left = `${x}px`;
+      el.style.top = `${y}px`;
+      ui.leftPanel.appendChild(el);
+      setTimeout(() => el.remove(), 760);
+    }
+
+    function press() {
+      const critChance = Math.min(0.65, 0.08 + calcCps() * 0.01 + researchCritBonus());
+      const crit = Math.random() < critChance;
+      const base = calcTapValue();
+      const gain = crit ? base * 3.0 : base;
+
+      state.points += gain;
+      state.totalEarned += gain;
+      state.manualHits += 1;
+      state.tapsRecent.push(performance.now());
+      state.combo = Math.min(200, state.combo + 1);
+      state.comboTimer = 2.6;
+      if (state.limit.active) {
+        state.limit.score += gain;
+      }
+
+      if (crit) {
+        state.critHits += 1;
+        addFloat(`CRIT +${fmt(gain)}`, "crit");
+      } else {
+        addFloat(`+${fmt(gain)}`, "good");
+      }
+
+      ui.spaceBtn.classList.add("press");
+      setTimeout(() => ui.spaceBtn.classList.remove("press"), 60);
+
+      if (state.manualHits % 80 === 0) setMsg("連打リズムが仕上がってる。", "good");
+
+      renderHUD();
+      renderTasks();
+      renderAchievements();
+      renderUpgrades();
+      updatePrestige();
+    }
+
+    function buyUpgrade(id, silentFail = false) {
+      const u = upgrades.find(x => x.id === id);
+      if (!u) return false;
+      let bought = 0;
+      let spent = 0;
+      const mode = state.buyMode;
+      const target = mode === "x10" ? 10 : mode === "max" ? Number.MAX_SAFE_INTEGER : 1;
+
+      for (let i = 0; i < target; i++) {
+        const c = upgradeCost(u);
+        if (state.points < c) break;
+        state.points -= c;
+        spent += c;
+        state.levels[id] += 1;
+        bought += 1;
+      }
+
+      if (bought === 0) {
+        if (!silentFail) setMsg("ポイントが足りない。", "warn");
+        return false;
+      }
+      setMsg(`${u.name} を${bought}回購入 (-${fmt(spent)})`, "good");
+      renderAll();
+      return true;
+    }
+
+    function buyResearch(id) {
+      const r = researches.find(x => x.id === id);
+      if (!r) return;
+      if (state.research[id]) {
+        setMsg("その研究は完了済み。", "warn");
+        return;
+      }
+      if (state.points < r.cost) {
+        setMsg("研究ポイントが足りない。", "warn");
+        return;
+      }
+      state.points -= r.cost;
+      state.research[id] = true;
+      setMsg(`研究完了: ${r.name}`, "good");
+      renderAll();
+    }
+
+    function setBuyMode(mode) {
+      state.buyMode = mode;
+      ui.buy1Btn.classList.toggle("active", mode === "x1");
+      ui.buy10Btn.classList.toggle("active", mode === "x10");
+      ui.buyMaxBtn.classList.toggle("active", mode === "max");
+    }
+
+    function stopHoldBuy() {
+      if (holdBuy.delayTimer) {
+        clearTimeout(holdBuy.delayTimer);
+        holdBuy.delayTimer = null;
+      }
+      if (holdBuy.repeatTimer) {
+        clearInterval(holdBuy.repeatTimer);
+        holdBuy.repeatTimer = null;
+      }
+      holdBuy.id = null;
+    }
+
+    function startHoldBuy(id) {
+      stopHoldBuy();
+      holdBuy.id = id;
+      buyUpgrade(id);
+      holdBuy.delayTimer = setTimeout(() => {
+        if (holdBuy.id !== id) return;
+        holdBuy.repeatTimer = setInterval(() => {
+          if (holdBuy.id !== id) return;
+          buyUpgrade(id, true);
+        }, 70);
+      }, 280);
+    }
+
+    function calcCoreGain() {
+      if (state.totalEarned < 200000) return 0;
+      return Math.floor(Math.pow(state.totalEarned / 200000, 0.4));
+    }
+
+    function doPrestige() {
+      if (state.limit.active) {
+        setMsg("限界モード中は転生できない。", "warn");
+        return;
+      }
+      const gain = calcCoreGain();
+      if (gain <= 0) return;
+      if (!confirm(`転生すると +${gain} Core を獲得して進行をリセットします。実行しますか？`)) return;
+
+      state.core += gain;
+      state.prestigeCount += 1;
+
+      state.points = 0;
+      state.totalEarned = 0;
+      state.manualHits = 0;
+      state.critHits = 0;
+      state.elapsedSec = 0;
+      state.combo = 0;
+      state.comboTimer = 0;
+      state.tapsRecent = [];
+      state.skill.active = false;
+      state.skill.activeTimer = 0;
+      state.skill.cooldown = 0;
+      for (const u of upgrades) state.levels[u.id] = 0;
+
+      setMsg(`転生完了。Core +${gain}。`, "good");
+      renderAll();
+    }
+
+    function activateSkill() {
+      if (state.skill.active) return;
+      if (state.skill.cooldown > 0) {
+        setMsg("スキルはまだクールダウン中。", "warn");
+        return;
+      }
+      state.skill.active = true;
+      state.skill.activeTimer = 8;
+      state.skill.cooldown = skillCooldownSec();
+      setMsg("フレンジ発動。8秒間ブースト。", "good");
+      renderHUD();
+    }
+
+    function requiredCps() {
+      if (!state.limit.active) return 0;
+      const elapsed = 60 - state.limit.timeLeft;
+      return 5 + elapsed * 0.18;
+    }
+
+    function startLimitMode() {
+      if (state.limit.active) return;
+      if (!confirm("限界モードを開始しますか？ 60秒間の高負荷チャレンジです。")) return;
+      state.limit.active = true;
+      state.limit.timeLeft = 60;
+      state.limit.score = 0;
+      state.combo = 0;
+      state.comboTimer = 0;
+      state.skill.active = false;
+      state.skill.activeTimer = 0;
+      state.skill.cooldown = 0;
+      ui.modeChip.textContent = "LIMIT";
+      setMsg("限界モード開始。必要CPSを割ると減衰する。", "warn");
+      renderHUD();
+    }
+
+    function finishLimitMode() {
+      if (!state.limit.active) return;
+      state.limit.active = false;
+      const raw = state.limit.score;
+      const coreReward = Math.max(0, Math.floor(Math.pow(raw / 35000, 0.75)));
+      if (coreReward > 0) {
+        state.core += coreReward;
+      }
+      if (raw > state.limit.best) {
+        state.limit.best = raw;
+      }
+      ui.modeChip.textContent = "NORMAL";
+      setMsg(`限界モード終了。Score ${fmt(raw)} / Core +${coreReward}`, "good");
+      renderAll();
+    }
+
+    function renderHUD() {
+      ui.points.textContent = fmt(state.points);
+      ui.total.textContent = fmt(state.totalEarned);
+      ui.perTap.textContent = fmt(calcTapValue());
+      ui.auto.textContent = fmt(calcAuto());
+      ui.cps.textContent = calcCps().toFixed(1);
+      ui.combo.textContent = `x${comboMultiplier(state.combo).toFixed(2)}`;
+      ui.core.textContent = String(state.core);
+      ui.coreBonus.textContent = `x${coreMultiplier().toFixed(2)}`;
+      ui.modeChip.textContent = state.limit.active ? "LIMIT" : "NORMAL";
+      ui.limitTime.textContent = state.limit.active ? `${state.limit.timeLeft.toFixed(1)}s` : "--";
+      ui.limitScore.textContent = fmt(state.limit.score);
+      ui.limitBest.textContent = fmt(state.limit.best);
+      ui.limitNeed.textContent = state.limit.active ? requiredCps().toFixed(1) : "--";
+      ui.limitBtn.textContent = state.limit.active ? "限界モード中" : "限界モード";
+      ui.limitBtn.disabled = state.limit.active;
+
+      const sec = Math.floor(state.elapsedSec);
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      ui.time.textContent = `${m}:${String(s).padStart(2, "0")}`;
+
+      if (state.skill.active) {
+        ui.skillState.textContent = `発動中 ${state.skill.activeTimer.toFixed(1)}s`;
+        ui.skillBar.style.width = `${(state.skill.activeTimer / 8) * 100}%`;
+      } else if (state.skill.cooldown > 0) {
+        const baseCd = skillCooldownSec();
+        ui.skillState.textContent = `CD ${state.skill.cooldown.toFixed(1)}s`;
+        ui.skillBar.style.width = `${(1 - state.skill.cooldown / baseCd) * 100}%`;
+      } else {
+        ui.skillState.textContent = "準備完了";
+        ui.skillBar.style.width = "100%";
+      }
+    }
+
+    function renderTasks() {
+      ui.tasks.innerHTML = "";
+      for (const t of tasks) {
+        const done = t.check(state);
+        const el = document.createElement("div");
+        el.className = done ? "task done" : "task";
+        el.textContent = `${done ? "[達成]" : "[未達成]"} ${t.text}`;
+        ui.tasks.appendChild(el);
+      }
+    }
+
+    function renderAchievements() {
+      ui.achievements.innerHTML = "";
+      for (const a of achievements) {
+        const done = a.check(state);
+        if (done && !state.unlockedAchievements.includes(a.id)) {
+          state.unlockedAchievements.push(a.id);
+          setMsg(`実績解除: ${a.text}`, "good");
+        }
+        const el = document.createElement("div");
+        const unlocked = state.unlockedAchievements.includes(a.id);
+        el.className = unlocked ? "ach done" : "ach";
+        el.textContent = `${unlocked ? "[解除]" : "[未解除]"} ${a.text}`;
+        ui.achievements.appendChild(el);
+      }
+    }
+
+    function ensureResearchCards() {
+      if (ui.researchList.children.length > 0) return;
+      for (const r of researches) {
+        const row = document.createElement("div");
+        row.className = "ach";
+        row.dataset.research = r.id;
+        row.innerHTML = `<span data-text></span> <button class="buy" data-research="${r.id}"></button>`;
+        ui.researchList.appendChild(row);
+      }
+    }
+
+    function renderResearch() {
+      ensureResearchCards();
+      for (const r of researches) {
+        const row = ui.researchList.querySelector(`[data-research="${r.id}"]`);
+        if (!row) continue;
+        const owned = state.research[r.id];
+        row.classList.toggle("done", owned);
+        row.querySelector("[data-text]").textContent = `${r.name} (${r.desc})`;
+        const btn = row.querySelector("button[data-research]");
+        btn.textContent = owned ? "完了" : `研究 ${fmt(r.cost)}`;
+        btn.disabled = owned || state.points < r.cost;
+      }
+    }
+
+    function ensureUpgradeCards() {
+      if (ui.upgradeList.children.length > 0) return;
+      for (const u of upgrades) {
+        const card = document.createElement("article");
+        card.className = "card";
+        card.dataset.card = u.id;
+        card.innerHTML = `
+          <div class="line"><strong data-level></strong><button class="buy" data-buy="${u.id}"></button></div>
+          <div class="line"><span>${u.desc}</span><span data-next></span></div>
+          <div class="bar"><i></i></div>
+        `;
+        ui.upgradeList.appendChild(card);
+      }
+    }
+
+    function renderUpgrades() {
+      ensureUpgradeCards();
+      for (const u of upgrades) {
+        const lv = state.levels[u.id] || 0;
+        const c = upgradeCost(u);
+        const afford = state.points >= c;
+        const ratio = Math.max(0, Math.min(1, state.points / c));
+        const card = ui.upgradeList.querySelector(`[data-card="${u.id}"]`);
+        if (!card) continue;
+        card.querySelector("[data-level]").textContent = `${u.name} Lv.${lv}`;
+        const btn = card.querySelector("button[data-buy]");
+        btn.textContent = `購入 ${fmt(c)}`;
+        btn.disabled = !afford;
+        card.querySelector("[data-next]").textContent = `次コスト ${fmt(c)}`;
+        card.querySelector(".bar i").style.width = `${ratio * 100}%`;
+      }
+    }
+
+    function updatePrestige() {
+      const gain = calcCoreGain();
+      ui.coreGain.textContent = `+${gain} Core`;
+      ui.prestigeBtn.disabled = gain <= 0;
+    }
+
+    function saveGame() {
+      const payload = {
+        points: state.points,
+        totalEarned: state.totalEarned,
+        manualHits: state.manualHits,
+        critHits: state.critHits,
+        elapsedSec: state.elapsedSec,
+        levels: state.levels,
+        combo: state.combo,
+        comboTimer: state.comboTimer,
+        core: state.core,
+        prestigeCount: state.prestigeCount,
+        buyMode: state.buyMode,
+        research: state.research,
+        skill: state.skill,
+        unlockedAchievements: state.unlockedAchievements,
+        limitBest: state.limit.best,
+        eventNextAt: state.event.nextAt,
+        savedAt: Date.now()
+      };
+      localStorage.setItem(SAVE_KEY, JSON.stringify(payload));
+      setMsg("セーブした。", "good");
+    }
+
+    function loadGame() {
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (!raw) {
+        setMsg("セーブデータがない。", "warn");
+        return;
+      }
+      try {
+        const d = JSON.parse(raw);
+        state.points = Number(d.points) || 0;
+        state.totalEarned = Number(d.totalEarned) || 0;
+        state.manualHits = Number(d.manualHits) || 0;
+        state.critHits = Number(d.critHits) || 0;
+        state.elapsedSec = Number(d.elapsedSec) || 0;
+        state.combo = Number(d.combo) || 0;
+        state.comboTimer = Number(d.comboTimer) || 0;
+        state.core = Number(d.core) || 0;
+        state.prestigeCount = Number(d.prestigeCount) || 0;
+        state.buyMode = ["x1", "x10", "max"].includes(d.buyMode) ? d.buyMode : "x1";
+        state.skill = {
+          active: Boolean(d.skill?.active),
+          activeTimer: Number(d.skill?.activeTimer) || 0,
+          cooldown: Number(d.skill?.cooldown) || 0
+        };
+        for (const r of researches) {
+          state.research[r.id] = Boolean(d.research?.[r.id]);
+        }
+        state.event.nextAt = Math.max(20, Number(d.eventNextAt) || 35);
+        state.event.activeTimer = 0;
+        state.event.autoMul = 1;
+        state.unlockedAchievements = Array.isArray(d.unlockedAchievements) ? d.unlockedAchievements : [];
+        state.limit.best = Math.max(0, Number(d.limitBest) || 0);
+        state.limit.active = false;
+        state.limit.timeLeft = 0;
+        state.limit.score = 0;
+
+        for (const u of upgrades) {
+          state.levels[u.id] = Math.max(0, Number(d.levels?.[u.id]) || 0);
+        }
+
+        const savedAt = Number(d.savedAt) || Date.now();
+        const offlineSec = Math.min(8 * 3600, Math.max(0, Math.floor((Date.now() - savedAt) / 1000)));
+        if (offlineSec > 0) {
+          const gain = calcAuto() * offlineSec;
+          state.points += gain;
+          state.totalEarned += gain;
+          setMsg(`ロード完了。放置報酬 +${fmt(gain)}`, "good");
+        } else {
+          setMsg("ロード完了。", "good");
+        }
+        renderAll();
+      } catch {
+        setMsg("ロード失敗。", "bad");
+      }
+    }
+
+    function resetGame() {
+      if (!confirm("全データを削除して最初からやり直しますか？")) return;
+      state.points = 0;
+      state.totalEarned = 0;
+      state.manualHits = 0;
+      state.critHits = 0;
+      state.elapsedSec = 0;
+      state.tapsRecent = [];
+      state.combo = 0;
+      state.comboTimer = 0;
+      state.core = 0;
+      state.prestigeCount = 0;
+      state.skill.active = false;
+      state.skill.activeTimer = 0;
+      state.skill.cooldown = 0;
+      state.buyMode = "x1";
+      for (const r of researches) state.research[r.id] = false;
+      state.event.nextAt = 35;
+      state.event.activeTimer = 0;
+      state.event.autoMul = 1;
+      state.unlockedAchievements = [];
+      state.limit.active = false;
+      state.limit.timeLeft = 0;
+      state.limit.score = 0;
+      state.limit.best = 0;
+      for (const u of upgrades) state.levels[u.id] = 0;
+      localStorage.removeItem(SAVE_KEY);
+      setMsg("リセット完了。", "warn");
+      renderAll();
+    }
+
+    function tick(dt) {
+      if (state.comboTimer > 0) {
+        state.comboTimer -= dt;
+        if (state.comboTimer <= 0) state.combo = 0;
+      }
+
+      if (state.skill.active) {
+        state.skill.activeTimer -= dt;
+        if (state.skill.activeTimer <= 0) {
+          state.skill.active = false;
+          state.skill.activeTimer = 0;
+          setMsg("フレンジ終了。", "warn");
+        }
+      }
+      if (state.skill.cooldown > 0) {
+        state.skill.cooldown = Math.max(0, state.skill.cooldown - dt);
+      }
+
+      if (state.event.activeTimer > 0) {
+        state.event.activeTimer -= dt;
+        if (state.event.activeTimer <= 0) {
+          state.event.activeTimer = 0;
+          state.event.autoMul = 1;
+          setMsg("マーケット加速が終了。", "warn");
+        }
+      } else {
+        state.event.nextAt -= dt;
+        if (state.event.nextAt <= 0) {
+          state.event.autoMul = 1.75;
+          state.event.activeTimer = 12;
+          state.event.nextAt = 35 + Math.random() * 25;
+          setMsg("マーケット加速発生: 自動 x1.75 (12秒)", "good");
+        }
+      }
+
+      const autoGain = calcAuto() * dt;
+      if (autoGain > 0) {
+        state.points += autoGain;
+        state.totalEarned += autoGain;
+        if (state.limit.active) {
+          state.limit.score += autoGain;
+        }
+      }
+
+      if (state.limit.active) {
+        state.limit.timeLeft -= dt;
+        const cps = calcCps();
+        const need = requiredCps();
+        if (cps < need) {
+          const gap = need - cps;
+          const decay = (state.points * 0.004 + 10 + gap * 16) * dt;
+          state.points = Math.max(0, state.points - decay);
+          state.combo = Math.max(0, state.combo - dt * (2 + gap));
+          state.comboTimer = Math.min(state.comboTimer, 0.7);
+        }
+        if (state.limit.timeLeft <= 0) {
+          state.limit.timeLeft = 0;
+          finishLimitMode();
+        }
+      }
+
+      state.elapsedSec += dt;
+
+      if (Math.floor(state.elapsedSec) % 12 === 0 && Math.floor((state.elapsedSec - dt) % 12) !== 0) {
+        saveGame();
+      }
+
+      renderHUD();
+      renderUpgrades();
+      renderTasks();
+      renderAchievements();
+      renderResearch();
+      updatePrestige();
+    }
+
+    function bind() {
+      ui.spaceBtn.addEventListener("click", press);
+
+      window.addEventListener("keydown", (e) => {
+        if (e.code === "Space") {
+          e.preventDefault();
+          press();
+        }
+        if (e.code === "KeyF") {
+          e.preventDefault();
+          activateSkill();
+        }
+      }, { passive: false });
+
+      ui.upgradeList.addEventListener("pointerdown", (e) => {
+        const btn = e.target.closest("button[data-buy]");
+        if (!btn) return;
+        if (btn.disabled) return;
+        e.preventDefault();
+        startHoldBuy(btn.dataset.buy);
+      });
+
+      ui.upgradeList.addEventListener("pointerup", stopHoldBuy);
+      ui.upgradeList.addEventListener("pointercancel", stopHoldBuy);
+      ui.upgradeList.addEventListener("pointerleave", stopHoldBuy);
+      window.addEventListener("pointerup", stopHoldBuy);
+      ui.researchList.addEventListener("click", (e) => {
+        const btn = e.target.closest("button[data-research]");
+        if (!btn) return;
+        buyResearch(btn.dataset.research);
+      });
+
+      ui.buy1Btn.addEventListener("click", () => setBuyMode("x1"));
+      ui.buy10Btn.addEventListener("click", () => setBuyMode("x10"));
+      ui.buyMaxBtn.addEventListener("click", () => setBuyMode("max"));
+
+      ui.prestigeBtn.addEventListener("click", doPrestige);
+      ui.limitBtn.addEventListener("click", startLimitMode);
+      ui.saveBtn.addEventListener("click", saveGame);
+      ui.loadBtn.addEventListener("click", loadGame);
+      ui.resetBtn.addEventListener("click", resetGame);
+    }
+
+    function renderAll() {
+      setBuyMode(state.buyMode);
+      renderHUD();
+      renderUpgrades();
+      renderTasks();
+      renderAchievements();
+      renderResearch();
+      updatePrestige();
+    }
+
+    let last = performance.now();
+    function loop(now) {
+      const dt = Math.min(0.25, (now - last) / 1000);
+      last = now;
+      tick(dt);
+      requestAnimationFrame(loop);
+    }
+
+    bind();
+    renderAll();
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
